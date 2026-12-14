@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de publicação para rede social</title>
+  <style>
+body{font-family:Segoe UI,sans-serif;padding:20px;background:#f8fafc;color:#0f172a;max-width:780px;margin:0 auto}
+h2{font-size:1.1rem;color:#1e40af;margin-bottom:14px}
+label{display:block;font-size:.82rem;font-weight:700;margin-top:10px;margin-bottom:4px;color:#1e293b}
+input,select{width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;font-family:inherit;font-size:.85rem;background:#fff}
+button.btn{background:#1e40af;color:#fff;border:none;padding:10px 20px;border-radius:6px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.85rem;margin-top:12px}
+button.sec{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;margin-left:6px}
+.post{margin-top:14px;background:#fff;border:2px solid #cbd5e1;border-radius:12px;overflow:hidden}
+.post .cabecalho{background:linear-gradient(135deg,#1e40af,#0d9488);color:#fff;padding:10px 16px;font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:8px}
+.post .cabecalho .logo{background:rgba(255,255,255,.25);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:900}
+.post .conteudo{padding:14px 16px;font-size:.9rem;line-height:1.65;white-space:pre-wrap;color:#0f172a}
+.post .rodape{background:#f8fafc;border-top:1px solid #e2e8f0;padding:10px 16px;color:#475569;font-size:.78rem;display:flex;gap:14px;flex-wrap:wrap}
+.post .rodape span{display:inline-flex;align-items:center;gap:4px}
+.info{background:#eff6ff;border-left:4px solid #1e40af;border-radius:6px;padding:12px 16px;margin-top:14px;font-size:.82rem;color:#1e40af;line-height:1.6}
+  </style>
+</head>
+<body>
+<h2>📱 Gerador de publicação para rede social</h2>
+<label>Rede social:</label>
+<select id="rede">
+  <option>Instagram</option>
+  <option>TikTok</option>
+  <option>YouTube (Shorts)</option>
+</select>
+<label>Tema do post:</label><input id="tema" value="Como começar a estudar programação sem saber nada de tecnologia">
+<label>Persona (a quem se dirige):</label><input id="persona" value="Lucas, 19 anos, quer entrar em tecnologia">
+<label>Tom de voz:</label>
+<select id="tom">
+  <option>Direto e provocativo</option>
+  <option>Amigável e didático</option>
+  <option>Inspirador</option>
+</select>
+<label>CTA (ação desejada):</label><input id="cta" value="Link na bio: inscreva-se na turma gratuita">
+<button type="button" class="btn" onclick="gerar()">Gerar publicação</button>
+<button type="button" class="btn sec" id="btnCopiar" onclick="copiar()">Copiar</button>
+<div id="saida"></div>
+<div class="info">
+  <strong>Enquadramento didático:</strong> cada linha gerada é uma regra de negócio. No bloco 04, o aluno troca essa "fórmula" por uma consulta a uma API de geração de conteúdo (IA) — a estrutura permanece, o cérebro por trás muda.
+</div>
+<script>
+function escapar(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+var regras = {
+  "Instagram": { formato: "Carrossel (5 slides) + Reels de 30s", horario: "18h às 20h", hashtags: "#programacao #tecnologia #cursoTecnico #desenvolvimento", max: 2200 },
+  "TikTok":    { formato: "Vídeo curto (45s) com corte seco a cada 3s", horario: "12h ou 20h", hashtags: "#programacao #carreira #tecnologia #foryou", max: 2200 },
+  "YouTube (Shorts)": { formato: "Shorts vertical 60s + descrição com link", horario: "17h às 19h", hashtags: "#programacao #youtubeshorts #tecnologia", max: 5000 }
+};
+var ultimoCorpo = "";
+function gerar() {
+  var rede = document.getElementById("rede").value;
+  var tema = document.getElementById("tema").value;
+  var persona = document.getElementById("persona").value;
+  var tom = document.getElementById("tom").value;
+  var cta = document.getElementById("cta").value;
+  var r = regras[rede];
+  var gancho = "";
+  if (tom === "Direto e provocativo") gancho = "Parece difícil. Mas não é: " + tema + ".";
+  else if (tom === "Amigável e didático") gancho = "Vou te contar em 30 segundos: " + tema + ".";
+  else gancho = "Se você é " + persona + ", este post é para você.";
+  var corpo = gancho + "\n\n";
+  corpo += "1) Comece pelo básico — HTML e lógica de programação.\n";
+  corpo += "2) Monte um projeto pequeno (uma landing page já vale).\n";
+  corpo += "3) Publique o projeto — portfólio começa assim.\n\n";
+  corpo += "Formato sugerido: " + r.formato + "\n";
+  corpo += "Melhor horário: " + r.horario + "\n\n";
+  corpo += cta + "\n\n" + r.hashtags;
+  ultimoCorpo = corpo;
+  var html =
+    '<div class="post">' +
+      '<div class="cabecalho"><div class="logo">' + escapar(rede.charAt(0)) + '</div>' + escapar(rede) + '</div>' +
+      '<div class="conteudo">' + escapar(corpo) + '</div>' +
+      '<div class="rodape">' +
+        '<span>📏 ' + corpo.length + ' / ' + r.max + ' caracteres</span>' +
+        '<span>🎙️ Tom: ' + escapar(tom) + '</span>' +
+      '</div>' +
+    '</div>';
+  document.getElementById("saida").innerHTML = html;
+}
+function copiar() {
+  if (!ultimoCorpo) { gerar(); }
+  var txt = ultimoCorpo;
+  function feedback() { var b = document.getElementById("btnCopiar"); b.textContent = "Copiado!"; setTimeout(function() { b.textContent = "Copiar"; }, 1800); }
+  function fallback() {
+    var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); feedback(); } catch (err) { alert("Selecione o texto para copiar."); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(feedback).catch(fallback);
+  else fallback();
+}
+gerar();
+</script>
+</body>
+</html>

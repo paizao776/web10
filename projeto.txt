@@ -1,0 +1,32 @@
+==================================================
+EXTRATO DA CAMPANHA — TEMA 10 (MARKETING DIGITAL PARA DS • AULA ÚNICA 3h30)
+Data: 14/12/2026, 15:21:12
+==================================================
+
+1) IDENTIDADE
+   Marca: StartTech
+   Título (SEO): Código do Futuro
+   Descrição (meta): StartTech | Curso Técnico de Programação para Jovens
+   URL sugerida: https://exemplo.com/codigo-do-futuro
+
+2) LANDING PAGE
+   H1: Seu futuro começa com uma linha de código!
+   Subtítulo: Transforme sua curiosidade por tecnologia em conhecimento e oportunidades profissionais.
+   CTA: Quero conhecer o curso!
+   Oferta: O curso técnico de programação StartTech oferece uma experiência de aprendizado voltada para jovens que desejam entrar no mundo da tecnologia. Os alunos desenvolvem conhecimentos em lógica de programação, desenvolvimento web, criação de sistemas e resolução de problemas, com atividades práticas que aproximam o aprendizado do mercado de trabalho.
+   Preço: R$ 149,90 por mês.
+   Prova social: al: Mais de 500 jovens já descobriram seu potencial na tecnologia.
+
+3) COLETA DE INTERESSADOS
+   Leads no localStorage: 4
+   Registros de CRM: 8
+
+4) INDICADORES
+   Impressões: 10.000   Cliques: 300   Investimento: R$ 600,00
+   Taxa de conversão (real x meta): 1,33% x 1,50%
+   CPL (real x meta): R$ 150,00 x R$ 130,00
+   Volume de leads (real x meta): 4 x 4
+
+5) EM UMA FRASE
+   Conversão: Perto da meta | Custo: Perto da meta | Volume: Meta atingida
+==================================================

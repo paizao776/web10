@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de privacidade e LGPD</title>
+  <style>
+body{font-family:Segoe UI,sans-serif;padding:20px;background:#f8fafc;color:#0f172a;max-width:820px;margin:0 auto;line-height:1.55}
+h2{font-size:1.1rem;color:#1e40af;margin-bottom:6px}
+.sub{font-size:.84rem;color:#64748b;margin-bottom:14px}
+h3{font-size:.92rem;color:#0f172a;margin:18px 0 8px;border-left:4px solid #1e40af;padding-left:8px}
+.banner{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.banner p{font-size:.86rem;color:#cbd5e1;line-height:1.55}
+.banner p strong{color:#fff}
+.btns-banner{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:#1e40af;color:#fff;border:none;padding:10px 18px;border-radius:22px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.82rem;transition:.15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ok{background:#10b981}
+.btn.no{background:#475569}
+.btn.sec{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
+.btn.mini{padding:6px 12px;font-size:.76rem}
+.registro{background:#fff;border:2px solid #cbd5e1;border-radius:10px;padding:14px;font-size:.82rem;line-height:1.7}
+.registro strong{display:block;color:#1e40af;font-size:.7rem;text-transform:uppercase;letter-spacing:.4px;margin-top:10px}
+.registro strong:first-child{margin-top:0}
+.chaves{background:#fff;border:2px solid #cbd5e1;border-radius:10px;padding:14px;font-size:.82rem;line-height:1.65}
+.chaves strong{display:block;margin-bottom:8px;color:#1e40af}
+.linha{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed #cbd5e1}
+.linha:last-child{border-bottom:none}
+.linha .k{font-family:'Courier New',monospace;color:#1e40af;font-weight:800}
+.linha .v{font-family:'Courier New',monospace;color:#64748b;font-size:.78rem;word-break:break-word;text-align:right;max-width:60%}
+.aviso{background:#fef3c7;border-left:4px solid #f59e0b;padding:12px 16px;border-radius:6px;font-size:.82rem;color:#78350f;line-height:1.6;margin-top:14px}
+.aviso strong{color:#78350f}
+.resumo{background:#eff6ff;border-left:4px solid #1e40af;padding:12px 16px;border-radius:6px;font-size:.82rem;color:#1e40af;line-height:1.6;margin-top:14px}
+.resumo strong{color:#0f172a}
+  </style>
+</head>
+<body>
+<h2>🔐 Painel de privacidade e LGPD</h2>
+<p class="sub">Um site de verdade precisa de consentimento. Este simulador registra a decisão do usuário, o que ele aceitou, quando aceitou e o que está no navegador — e mostra por que "consentir é decisão de software".</p>
+
+<div class="banner">
+  <div>
+    <p><strong>Este site usa dados pessoais para:</strong> sessão, medição de audiência (Google Analytics) e personalização de publicidade. Usamos cookies e tecnologias similares. Você pode escolher abaixo.</p>
+  </div>
+  <div class="btns-banner">
+    <button type="button" class="btn ok mini" onclick="decidir('aceito')">Aceitar tudo</button>
+    <button type="button" class="btn mini" onclick="decidir('so-essencial')">Só essencial</button>
+    <button type="button" class="btn no mini" onclick="decidir('recusado')">Recusar</button>
+  </div>
+</div>
+
+<h3>1) Registro do consentimento</h3>
+<div class="registro" id="registro"></div>
+
+<h3>2) O que está no navegador</h3>
+<div class="chaves" id="chaves"></div>
+
+<div class="btn" style="text-align:center;margin-top:12px">
+  <button type="button" class="btn sec mini" onclick="apagarChaves()">Apagar as chaves deste simulador</button>
+</div>
+
+<div class="aviso">
+  <strong>LGPD (Lei 13.709/2018) em 3 linhas:</strong> exige finalidade declarada, base legal identificada, consentimento informado, minimização dos dados e possibilidade de exclusão pelo titular.
+</div>
+<div class="aviso">
+  <strong>Para o desenvolvedor:</strong> "pedir consentimento" é regra de negócio. O sistema precisa registrar (a) o que a pessoa aceitou, (b) quando, (c) qual versão do aviso, (d) qual base legal. Sem isso, não há conformidade — e o algoritmo não é desculpa.
+</div>
+
+<script>
+var CHAVE = "lgpd-simulador-v1";
+var memRegistro = null;
+function escapar(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function agora() { return new Date().toISOString(); }
+function ler() {
+  try {
+    var raw = localStorage.getItem(CHAVE);
+    if (!raw) return memRegistro;
+    memRegistro = JSON.parse(raw);
+    return memRegistro;
+  } catch (e) { return memRegistro; }
+}
+function salvar(reg) {
+  memRegistro = reg;
+  try { localStorage.setItem(CHAVE, JSON.stringify(reg)); } catch (e) {}
+}
+function decidir(opcao) {
+  var reg = {
+    decisao: opcao,
+    quando: agora(),
+    versao: "1.0",
+    finalidades: {
+      sessao: opcao !== "recusado",
+      medicao: opcao === "aceito",
+      personalizacao: opcao === "aceito"
+    }
+  };
+  salvar(reg);
+  render();
+  atualizar();
+}
+function render() {
+  var reg = ler();
+  var c = document.getElementById("registro");
+  if (!reg) { c.innerHTML = "<em style='color:#64748b'>Nenhuma decisão registrada ainda. Escolha uma opção no aviso acima.</em>"; return; }
+  var data = new Date(reg.quando).toLocaleString("pt-BR");
+  var dec = reg.decisao === "aceito" ? "Aceitar tudo (sessão + medição + personalização)" : (reg.decisao === "so-essencial" ? "Só essencial (sessão apenas)" : "Recusado (nenhum dado opcional)");
+  var fins = [];
+  if (reg.finalidades.sessao) fins.push("✅ Sessão");
+  if (reg.finalidades.medicao) fins.push("✅ Medição");
+  if (reg.finalidades.personalizacao) fins.push("✅ Personalização");
+  c.innerHTML =
+    "<strong>Decisão do usuário</strong>" + escapar(dec) +
+    "<strong>Quando</strong>" + escapar(data) +
+    "<strong>Versão do aviso</strong>" + escapar(reg.versao) +
+    "<strong>Finalidades autorizadas</strong>" + (fins.length ? fins.join(" · ") : "🚫 Nenhuma finalidade autorizada (recusado)");
+}
+function atualizar() {
+  var c = document.getElementById("chaves");
+  var linhas = "";
+  try {
+    var total = localStorage.length;
+    for (var i = 0; i < total; i++) {
+      var k = localStorage.key(i);
+      var v = localStorage.getItem(k) || "";
+      if (v.length > 60) v = v.substring(0, 60) + "…";
+      linhas += "<div class='linha'><span class='k'>" + escapar(k) + "</span><span class='v'>" + escapar(v) + "</span></div>";
+    }
+    c.innerHTML = linhas ? "<strong>" + total + " chave(s) no navegador</strong>" + linhas : "<em style='color:#94a3b8'>localStorage vazio.</em>";
+  } catch (e) {
+    if (memRegistro) {
+      var vMem = JSON.stringify(memRegistro);
+      if (vMem.length > 60) vMem = vMem.substring(0, 60) + "…";
+      c.innerHTML = "<strong>1 registro em memória (localStorage bloqueado neste ambiente)</strong><div class='linha'><span class='k'>" + escapar(CHAVE) + "</span><span class='v'>" + escapar(vMem) + "</span></div>";
+    } else {
+      c.innerHTML = "<em style='color:#94a3b8'>localStorage indisponível neste ambiente; usando memória temporária.</em>";
+    }
+  }
+}
+function apagarChaves() {
+  if (!confirm("Apagar as chaves deste simulador?")) return;
+  memRegistro = null;
+  try { localStorage.removeItem(CHAVE); } catch (e) {}
+  render();
+  atualizar();
+}
+render();
+atualizar();
+</script>
+</body>
+</html>

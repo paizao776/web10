@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificador de SEO on-page</title>
+  <style>
+body{font-family:Segoe UI,sans-serif;padding:20px;background:#f8fafc;color:#0f172a;max-width:820px;margin:0 auto}
+h2{font-size:1.1rem;color:#1e40af;margin-bottom:14px}
+label{display:block;font-size:.82rem;font-weight:700;margin-top:10px;margin-bottom:4px;color:#1e293b}
+input,textarea{width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;font-family:inherit;font-size:.85rem;background:#fff}
+textarea{min-height:52px}
+.check{display:flex;gap:10px;padding:10px 12px;border-radius:8px;margin-bottom:6px;border-left:4px solid #cbd5e1;background:#fff;font-size:.84rem}
+.check.ok{border-left-color:#10b981;background:#f0fdf4}
+.check.alerta{border-left-color:#f59e0b;background:#fffbeb}
+.check.ruim{border-left-color:#ef4444;background:#fef2f2}
+.check .ico{font-size:1.1rem;flex-shrink:0}
+.check .corpo strong{display:block;color:#0f172a;font-size:.84rem}
+.check .corpo small{color:#64748b;font-size:.74rem;line-height:1.4;display:block;margin-top:2px}
+.pont{background:#0f172a;border-radius:8px;padding:14px;color:#e2e8f0;margin-top:12px;font-size:.85rem;line-height:1.6}
+.pont strong{color:#fff}
+.barra{background:#334155;border-radius:20px;height:12px;overflow:hidden;margin:8px 0}
+.barra div{height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981);transition:width .3s}
+.diag{background:#eff6ff;border-left:4px solid #1e40af;border-radius:6px;padding:12px 16px;margin-top:12px;font-size:.82rem;color:#1e40af;line-height:1.6}
+  </style>
+</head>
+<body>
+<h2>🔍 Verificador de SEO on-page</h2>
+<label>Título (title)</label><input id="titulo" value="Curso técnico de programação em Juiz de Fora | Proz">
+<label>Descrição (meta description)</label><textarea id="descricao">Aprenda a programar na prática com o curso técnico de Desenvolvimento de Sistemas da Proz. Formação em 18 meses, turmas noturnas, projetos reais.</textarea>
+<label>H1</label><input id="h1" value="Curso técnico de programação em Juiz de Fora">
+<label>URL</label><input id="url" value="https://exemplo.com/curso-tecnico-programacao-juiz-de-fora">
+<label>Palavra-chave principal</label><input id="kw" value="curso técnico de programação">
+<div id="resultado"></div>
+<div class="pont">
+  <strong>Pontuação SEO on-page:</strong> <span id="pct-txt">0%</span>
+  <div class="barra"><div id="bar" style="width:0%"></div></div>
+</div>
+<div class="diag" id="diag"></div>
+<script>
+function escapar(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function checar(titulo, descricao, h1, url, kw) {
+  var kwLow = (kw || "").toLowerCase().trim();
+  var kwFirst = kwLow ? kwLow.split(/\s+/)[0] : "";
+  var titLow = (titulo || "").toLowerCase();
+  var descLow = (descricao || "").toLowerCase();
+  var h1Low = (h1 || "").toLowerCase();
+  var urlStr = (url || "").trim();
+  var urlLow = urlStr.toLowerCase();
+  var checks = [];
+  var titLen = (titulo || "").length;
+  checks.push({ nome: "Título entre 50 e 60 caracteres", desc: "Atual: " + titLen + " caracteres.", status: (titLen >= 50 && titLen <= 60) ? "ok" : (titLen >= 40 && titLen <= 70 ? "alerta" : "ruim") });
+  checks.push({ nome: "Título contém a palavra-chave", desc: "Palavra-chave: " + (kw || "—"), status: (kwLow && titLow.indexOf(kwLow) !== -1) ? "ok" : (kwFirst && titLow.indexOf(kwFirst) !== -1 ? "alerta" : "ruim") });
+  var dLen = (descricao || "").length;
+  checks.push({ nome: "Descrição entre 140 e 160 caracteres", desc: "Atual: " + dLen + " caracteres.", status: (dLen >= 140 && dLen <= 160) ? "ok" : (dLen >= 100 && dLen <= 180 ? "alerta" : "ruim") });
+  checks.push({ nome: "Descrição contém a palavra-chave", desc: "Palavra-chave: " + (kw || "—"), status: (kwLow && descLow.indexOf(kwLow) !== -1) ? "ok" : "ruim" });
+  checks.push({ nome: "H1 único e claro", desc: "H1 precisa aparecer exatamente uma vez. Aqui, ele contém a palavra-chave [" + (h1 || "—") + "].", status: (kwLow && h1Low.indexOf(kwLow) !== -1) ? "ok" : "alerta" });
+  var urlLimpa = urlStr.length > 1 && urlStr === urlLow && urlStr.indexOf(" ") === -1 && urlStr.indexOf("-") !== -1 && urlStr.length <= 90;
+  var urlTemKw = !kwFirst || urlLow.indexOf(kwFirst) !== -1;
+  checks.push({ nome: "URL curta, minúscula, com hífen", desc: "URL: " + (urlStr || "—"), status: (urlLimpa && urlTemKw) ? "ok" : (urlStr ? "alerta" : "ruim") });
+  return checks;
+}
+function render() {
+  var titulo = document.getElementById("titulo").value;
+  var desc = document.getElementById("descricao").value;
+  var h1 = document.getElementById("h1").value;
+  var url = document.getElementById("url").value;
+  var kw = document.getElementById("kw").value;
+  var checks = checar(titulo, desc, h1, url, kw);
+  var html = ""; var ok = 0;
+  checks.forEach(function(c) {
+    if (c.status === "ok") ok++;
+    var ico = c.status === "ok" ? "✅" : (c.status === "alerta" ? "⚠️" : "❌");
+    html += '<div class="check ' + c.status + '"><span class="ico">' + ico + '</span><div class="corpo"><strong>' + escapar(c.nome) + '</strong><small>' + escapar(c.desc) + '</small></div></div>';
+  });
+  document.getElementById("resultado").innerHTML = html;
+  var pct = Math.round(ok / checks.length * 100);
+  document.getElementById("pct-txt").textContent = pct + "%";
+  document.getElementById("bar").style.width = pct + "%";
+  var diag = "";
+  if (pct === 100) diag = "✅ Todos os itens de SEO on-page estão corretos. A página atende aos fundamentos.";
+  else if (pct >= 70) diag = "⚠️ Faltam pontos. Prioritário: fazer a palavra-chave aparecer no título e na descrição, e garantir H1 único.";
+  else diag = "❌ Vários itens críticos falharam. O Google precisa de título, descrição, H1 e palavra-chave coerentes para entender a página.<br><br>Lembrar: SEO on-page é HTML/CSS/JS de qualidade — semântica, acessibilidade, velocidade. Sem isso, qualquer truque tem vida curta.";
+  document.getElementById("diag").innerHTML = diag;
+}
+document.querySelectorAll("input,textarea").forEach(function(e) { e.addEventListener("input", render); });
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de persona</title>
+  <style>
+body{font-family:Segoe UI,sans-serif;padding:20px;background:#f8fafc;color:#0f172a;max-width:780px;margin:0 auto}
+h2{font-size:1.1rem;color:#1e40af;margin-bottom:14px}
+label{display:block;font-size:.82rem;font-weight:700;margin-top:10px;margin-bottom:4px;color:#1e293b}
+input,textarea,select{width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;font-family:inherit;font-size:.85rem;background:#fff}
+textarea{min-height:52px}
+button.mostrar{background:#1e40af;color:#fff;border:none;padding:10px 20px;border-radius:6px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.85rem;margin-top:12px}
+button.acoes{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;margin-left:6px}
+.card{background:#fff;border:2px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-top:14px;font-size:.85rem;line-height:1.7}
+.card h3{font-size:.76rem;color:#1e40af;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.card p{margin-bottom:6px;color:#334155}
+.card strong{color:#0f172a}
+  </style>
+</head>
+<body>
+<h2>👤 Gerador de persona</h2>
+<label>Nome fictício:</label><input id="nome" value="Lucas Andrade">
+<label>Idade:</label><input id="idade" type="number" value="19">
+<label>Localização:</label><input id="local" value="Juiz de Fora, MG">
+<label>Interesses:</label><textarea id="int">Programação, jogos, séries, tecnologia em geral</textarea>
+<label>Dores:</label><textarea id="dor">Não sabe por onde começar a estudar programação; acha que é caro ou "para quem é gênio"</textarea>
+<label>Hábitos digitais:</label><textarea id="hab">Consome Reels e TikTok 4h/dia, pesquisa no Google antes de decidir compra, usa WhatsApp para tirar dúvidas</textarea>
+<label>Canais preferidos:</label><input id="can" value="TikTok, Instagram e Google">
+<label>CTA sugerido:</label><input id="cta" value="Quero saber mais sobre a próxima turma">
+<button type="button" class="mostrar" onclick="gerar()">Gerar persona</button>
+<button type="button" class="mostrar acoes" id="btnCopiar" onclick="copiar()">Copiar</button>
+<div id="saida"></div>
+<script>
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function gerar() {
+  var nome = document.getElementById("nome").value;
+  var idade = document.getElementById("idade").value;
+  var local = document.getElementById("local").value;
+  var inter = document.getElementById("int").value;
+  var dor = document.getElementById("dor").value;
+  var hab = document.getElementById("hab").value;
+  var can = document.getElementById("can").value;
+  var cta = document.getElementById("cta").value;
+  var html = "<div class='card'>" +
+    "<h3>Persona</h3><p><strong>" + esc(nome) + "</strong> — " + esc(idade) + " anos, " + esc(local) + "</p>" +
+    "<h3>Interesses</h3><p>" + esc(inter) + "</p>" +
+    "<h3>Dores</h3><p>" + esc(dor) + "</p>" +
+    "<h3>Hábitos digitais</h3><p>" + esc(hab) + "</p>" +
+    "<h3>Canais preferidos</h3><p>" + esc(can) + "</p>" +
+    "<h3>CTA sugerido</h3><p>“" + esc(cta) + "”</p>" +
+    "</div>";
+  document.getElementById("saida").innerHTML = html;
+}
+function copiar() {
+  var t = document.getElementById("saida").innerText;
+  function feedback() { var b = document.getElementById("btnCopiar"); b.textContent = "Copiado!"; setTimeout(function() { b.textContent = "Copiar"; }, 1800); }
+  function fallback() {
+    var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); feedback(); } catch (e) { alert("Selecione o texto para copiar."); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(feedback).catch(fallback);
+  else fallback();
+}
+gerar();
+</script>
+</body>
+</html>

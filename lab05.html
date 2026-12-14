@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha Landing Page — Curso Técnico</title>
+  <meta name="description" content="Landing page de captação de interessados em curso técnico de programação.">
+  <style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Segoe UI,sans-serif;background:#0f172a;color:#f8fafc;line-height:1.6}
+header{background:linear-gradient(135deg,#1e40af,#0d9488);padding:50px 20px;text-align:center}
+header h1{font-size:2rem;color:#fff;margin-bottom:8px}
+header p{color:#dbeafe;font-size:1rem;max-width:600px;margin:0 auto}
+main{max-width:640px;margin:0 auto;padding:30px 18px 60px}
+.card{background:#151f36;border:2px solid #2a3854;border-radius:14px;padding:22px;margin-bottom:18px}
+.card h2{font-size:1.15rem;color:#fff;margin-bottom:10px}
+.card p{color:#cbd5e1;font-size:.9rem;margin-bottom:8px}
+label{display:block;font-size:.82rem;font-weight:700;margin-bottom:4px;color:#e2e8f0}
+input{width:100%;padding:10px 14px;border:1px solid #334155;border-radius:8px;background:#0f182c;color:#fff;font-family:inherit;font-size:.92rem;margin-bottom:10px}
+input:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 10px rgba(59,130,246,.3)}
+button{background:linear-gradient(135deg,#1e40af,#0d9488);color:#fff;border:none;padding:12px 26px;border-radius:30px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.95rem;width:100%}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(30,64,175,.5)}
+.msg{font-size:.86rem;padding:10px 14px;border-radius:8px;margin-top:10px}
+.msg.ok{background:#064e3b;border-left:4px solid #10b981;color:#ecfdf5}
+.msg.no{background:#450a0a;border-left:4px solid #ef4444;color:#fef2f2}
+.lista{margin-top:14px;font-size:.86rem;color:#cbd5e1}
+.lista .item{background:#0f182c;border:1px solid #2a3854;border-radius:8px;padding:10px 14px;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lista .item strong{color:#fff}
+.lista .item span{font-size:.78rem;color:#94a3b8}
+.limpar{background:#1e293b;color:#fca5a5;border:1px solid #475569;margin-top:10px}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Curso técnico de programação</h1>
+  <p>Aprenda a programar na prática. Inscreva-se para receber informações sobre a próxima turma.</p>
+</header>
+<main>
+  <div class="card">
+    <h2>Quero receber informações</h2>
+    <p>Este é o <strong>CTA</strong> da página: um único objetivo, um único formulário.</p>
+    <form id="form">
+      <label for="nome">Nome:</label>
+      <input id="nome" type="text" placeholder="Seu nome">
+      <label for="email">E-mail:</label>
+      <input id="email" type="email" placeholder="voce@email.com">
+      <button type="submit">Quero saber mais</button>
+    </form>
+    <div id="msg" class="msg" style="display:none"></div>
+  </div>
+  <div class="card">
+    <h2>Interessados cadastrados neste navegador</h2>
+    <p>O que o aluno grava em <strong>localStorage</strong>. Em produção, isso vira um POST para uma API e um registro no banco de dados.</p>
+    <div class="lista" id="lista"></div>
+    <button type="button" class="limpar" onclick="limpar()">Limpar cadastros (para testar)</button>
+  </div>
+</main>
+<script>
+var CHAVE = "interessados-lp-teste";
+var memFallback = [];
+function escapar(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function lerLista() {
+  try {
+    var raw = localStorage.getItem(CHAVE);
+    if (!raw) return memFallback;
+    var parsed = JSON.parse(raw);
+    memFallback = Array.isArray(parsed) ? parsed : [];
+    return memFallback;
+  } catch (e) { return memFallback; }
+}
+function salvarLista(arr) {
+  memFallback = arr;
+  try { localStorage.setItem(CHAVE, JSON.stringify(arr)); } catch (e) {}
+}
+function renderLista() {
+  var arr = lerLista();
+  var c = document.getElementById("lista");
+  if (arr.length === 0) { c.textContent = "Nenhum interessado cadastrado ainda."; return; }
+  var html = "";
+  arr.forEach(function(p, i) {
+    var d = new Date(p.quando).toLocaleString("pt-BR");
+    html += "<div class='item'><div><strong>" + (i + 1) + ". " + escapar(p.nome) + "</strong><br>" + escapar(p.email) + "</div><span>" + escapar(d) + "</span></div>";
+  });
+  c.innerHTML = html;
+}
+document.getElementById("form").addEventListener("submit", function(e) {
+  e.preventDefault();
+  var nome = document.getElementById("nome").value.trim();
+  var email = document.getElementById("email").value.trim();
+  var msg = document.getElementById("msg");
+  msg.style.display = "block";
+  if (nome.length < 2) { msg.className = "msg no"; msg.textContent = "Informe seu nome (mínimo 2 letras)."; return; }
+  if (email.indexOf("@") === -1 || email.indexOf(".") === -1) { msg.className = "msg no"; msg.textContent = "Informe um e-mail válido."; return; }
+  var arr = lerLista();
+  arr.push({ nome: nome, email: email, quando: new Date().toISOString() });
+  salvarLista(arr);
+  msg.className = "msg ok";
+  msg.textContent = "Inscrição registrada. Em produção, isso seria um POST para o servidor.";
+  document.getElementById("nome").value = "";
+  document.getElementById("email").value = "";
+  renderLista();
+});
+function limpar() {
+  if (!confirm("Apagar todos os cadastros deste navegador?")) return;
+  memFallback = [];
+  try { localStorage.removeItem(CHAVE); } catch (e) {}
+  renderLista();
+}
+renderLista();
+</script>
+</body>
+</html>
